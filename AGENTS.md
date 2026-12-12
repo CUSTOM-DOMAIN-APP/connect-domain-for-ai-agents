@@ -4,7 +4,7 @@ Instructions for AI coding agents working with this repository or implementing c
 
 ## What this is
 
-CustomDomain™ (customdomain.ai) is managed infrastructure that lets a platform's users connect their own domain with the least effort their DNS provider allows: provider detection, automatic DNS configuration, and automatic SSL/TLS issuance and renewal. 178 DNS and registrar providers are catalogued; 62 of them have an automatic path (55 via a user-supplied API token, 6 via one-click OAuth, 1 via Domain Connect), and the remaining 116 use a guided flow with automatic verification. So one-click covers 7 of the 178, not all of them. The live breakdown is public at https://api.customdomain.ai/v1/providers/census.
+CustomDomain™ (customdomain.ai) is managed infrastructure that lets a platform's users connect their own domain with the least effort their DNS provider allows: provider detection, automatic DNS configuration, and automatic SSL/TLS issuance and renewal. Each DNS and registrar provider is catalogued with the best connection method it allows: automatic setup where the provider allows it, and a guided flow with automatic verification for the rest. One-click covers only some providers, not all of them. The live breakdown is public at https://api.customdomain.ai/v1/providers/census.
 
 There is no separate ownership-challenge step and no TXT challenge record. Control of the zone is proven by the rail itself: an OAuth authorization, a one-click setup apply, or a scoped API token. On the manual rail the poller waits for the pointing records to appear in public DNS.
 
@@ -64,7 +64,7 @@ Source: https://github.com/CUSTOM-DOMAIN-APP/customdomain-mcp
 - Embeddable widget: https://customdomain.ai/connect-domain-widget
 - Widget install and embed: https://docs.customdomain.ai/docs/widget-sdk/installation-and-embed
 - Webhook events and signing: https://docs.customdomain.ai/docs/webhooks/overview
-- Sign up (no card needed; every workspace has a default API key and its first ten domains are free): https://app.customdomain.ai/signup
+- Sign up (every workspace has a default API key; Sandbox is free for testing and there is no free trial on a paid plan): https://app.customdomain.ai/signup
 - Questions this file does not answer: connect@customdomain.ai
 
 ## Conventions for edits in this repo
@@ -73,4 +73,4 @@ Markdown only. Plain, technically accurate language. American English. Keep file
 
 The product name is **CustomDomain™**: one word, capital C and D, with the ™. "custom domain" in lowercase is the generic thing a customer connects. Never rename a machine-readable identifier (package names such as `customdomain-js`, Domain Connect provider and service ids, URL paths) to match the brand form.
 
-Numbers are load-bearing here. Do not write "62+" or "more than 62": the census returns exactly 62 providers with an automatic path. Do not attach 178 to an automatic verb; 178 is the catalogued total, 116 of which are guided manual. Plan prices and quotas come from https://api.customdomain.ai/v1/plans, not from memory. Check any product claim against https://docs.customdomain.ai/docs before publishing it.
+Numbers are load-bearing here. Do not type a provider count; link the live provider list (`GET https://api.customdomain.ai/v1/providers/census`) instead, and never attach the catalogued total to an automatic verb. Plan prices and quotas come from https://api.customdomain.ai/v1/plans, not from memory. Check any product claim against https://docs.customdomain.ai/docs before publishing it.

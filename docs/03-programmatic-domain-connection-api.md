@@ -177,7 +177,7 @@ curl https://api.customdomain.ai/v1/connections/con_01j9x4/ssl \
 # → { "certificate": { … } }   (404 when no certificate is tracked yet)
 ```
 
-Note the path is `/ssl`, not `/tls`, and note the entitlement: the `/v1/ssl*` surface (including `ssl:provision`, `ssl:renew`, and `ssl:import` for bringing your own certificate) requires the `Secure` entitlement, which starts on the Growth plan. An unentitled tenant gets `402 plan_upgrade_required`. Automatic issuance as part of going live is included on every plan; it is the management surface that is gated.
+Note the path is `/ssl`, not `/tls`, and note the entitlement: the `/v1/ssl*` surface (including `ssl:provision`, `ssl:renew`, and `ssl:import` for bringing your own certificate) requires the `Secure` entitlement, which starts on the Scale plan. An unentitled tenant gets `402 plan_upgrade_required`. Automatic issuance as part of going live is included on every plan; it is the management surface that is gated.
 
 ## Registrar search and purchase in the same flow
 
