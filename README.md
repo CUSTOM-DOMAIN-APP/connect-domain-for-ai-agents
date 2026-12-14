@@ -3,7 +3,7 @@
 A hosted MCP server and REST API that let an agent connect a customer's own domain to the app it built, then
 report when the domain is `live`. No tool accepts raw DNS records, and the agent never holds a registrar password.
 
-[Custom domains for AI agents on customdomain.ai](https://customdomain.ai/gh/ai-agents) · [The MCP server in the docs](https://docs.customdomain.ai/docs/mcp/overview) · [Start free: first ten domains, no card](https://app.customdomain.ai/signup)
+[Custom domains for AI agents on customdomain.ai](https://customdomain.ai/gh/ai-agents) · [The MCP server in the docs](https://docs.customdomain.ai/docs/mcp/overview) · [Sign up, Sandbox is free for testing](https://app.customdomain.ai/signup)
 
 An agent can generate a codebase, provision infrastructure and deploy a working app, then stall on
 one step: putting it on a domain the customer already owns. This repository explains what that step actually
@@ -50,8 +50,8 @@ curl -X POST https://api.customdomain.ai/v1/connections \
 
 Unknown fields are rejected with a `400`, so do not invent keys. Create is idempotent per application plus
 domain: re-posting replays the existing connection with a `200`. Signing up at
-[app.customdomain.ai/signup](https://app.customdomain.ai/signup) needs no card: every workspace has a default
-API key on the **API & SDK** page, and its first ten domains connect without one.
+[app.customdomain.ai/signup](https://app.customdomain.ai/signup) gives every workspace a default
+API key on the **API & SDK** page. Sandbox is free for testing; there is no free trial on a paid plan.
 
 ## MCP setup for Claude, Cursor, VS Code and GitHub Copilot
 
@@ -133,11 +133,11 @@ Records have to reach a DNS zone the agent does not control. There are exactly t
 domain-connection product reduces to them. The split below is the live census at `GET
 https://api.customdomain.ai/v1/providers/census`, counted 2026-10-30.
 
-| Rail | Providers (of 189) | What the human does |
+| Rail | Census `mode` | What the human does |
 |---|---|---|
 | One-click provider authorization | 7 (6 provider OAuth, 1 provider-hosted Domain Connect) | Approves a scoped change inside their own DNS provider session |
-| Scoped API token | 66 | Pastes one DNS-scoped token, used once and discarded by default |
-| Guided manual with automatic verification | 116 | Copies the exact records. A poller waits for them to resolve |
+| Scoped API token | `api` | Pastes one DNS-scoped token, used once and discarded by default |
+| Guided manual with automatic verification | `manual` | Copies the exact records. A poller waits for them to resolve |
 
 Guided manual is the largest group, for every vendor in this category, so the quality of that path matters more
 than a coverage headline. Control of the zone is proven by whichever rail wrote the records: no separate TXT
@@ -153,7 +153,7 @@ should branch on all four.
 |---|---|---|
 | `pending` | Created; records not written or not yet observed | Surface the next human action if the rail needs one |
 | `propagating` | Records written, being checked against public DNS by value | Wait. Poll, or subscribe to `connection.live` |
-| `live` | Every record resolves to its intended value. On Growth and up, the CustomDomain™ edge serves HTTPS | Report success, store the connection id |
+| `live` | Every record resolves to its intended value. On Scale and up, the CustomDomain™ edge serves HTTPS | Report success, store the connection id |
 | `failed` | Records a rail wrote never resolved within 24 hours, or the rail rejected the write | Read `error_code`, fix, `POST /v1/connections/{id}:recheck` |
 
 Only a rail can time out: 24 hours in `propagating` without the records resolving is `failed` with
@@ -165,10 +165,10 @@ clock, so a retry does not immediately re-fail.
 
 ## Where this loses
 
-Plan prices and allowances are in the facts block below. Entri is the established vendor here and the comparison
-is mixed. Read 2026-08-19, its entry tier is $249/mo for 600 connections a year, with no free tier. Where Entri
+Plan prices and allowances are in the facts block below. The incumbent is the established vendor here and the comparison
+is mixed. Read 2026-08-19, its entry tier is $249/mo for 600 connections a year, with no free tier. Where the incumbent
 is ahead: upstream one-click coverage. In [Domain-Connect/Templates](https://github.com/Domain-Connect/Templates),
-goentri.com ships 77 templates and customdomain.ai ships 18 (counted 2026-09-26), the two largest sets. That gap
+it ships 77 templates and customdomain.ai ships 18 (counted 2026-09-26), the two largest sets. That gap
 is real and it is theirs.
 
 ## Limits and known gaps
@@ -181,18 +181,17 @@ is real and it is theirs.
 <!-- facts:start -->
 ## Facts and sources
 
-Read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
+Plan rows updated December 2026 with the pricing change; the other rows were read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
 where it is used. If one does not, open an issue with the file and line.
 
 | Fact | Value | Source |
 |---|---|---|
-| DNS providers known | 189 | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
-| Automatic path | 73: 66 by scoped API key, 6 by provider sign-in (OAuth), 1 by one-click setup (Domain Connect) | census `mode` |
-| Exact records and provider steps | 116 | census `mode` |
+| DNS providers known | See the live list | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
+| Automatic path | Providers whose `mode` is `api` (scoped API key), `oauth` (provider sign-in) or `dc` (Domain Connect, one-click setup) | census `mode` |
+| Exact records and provider steps | Providers whose `mode` is `manual` | census `mode` |
 | Going live | No TXT ownership record. A domain goes `live` when every record resolves. Statuses: `pending`, `propagating`, `live`, `failed` | [Connections](https://docs.customdomain.ai/docs/concepts/connections) |
-| HTTPS on the CustomDomain™ edge | Growth and up. On Starter and Startup, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Plans | Starter $10 a month, 10 domains a year, hard cap. Startup $149 a month, 600 a year. Growth $649 a month, 600 a year. Premium and Enterprise by contract, 12,000 a year. 14 day trial on Starter, Startup and Growth | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Free to start | A new workspace connects its first ten domains free. No card needed to sign up | [Plans and quotas](https://docs.customdomain.ai/docs/billing/plans-and-quotas) |
+| HTTPS on the CustomDomain™ edge | Scale and up. On Core, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
+| Plans | Core $99 a month, includes 100 domains connected each month. Scale $899 a month, includes 1,000 a month. Enterprise by contract. No free trial on any plan. Past the included domains, connections are recorded and keep working | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
 | REST API | 163 operations on 140 paths, OpenAPI 3.1.0 | [`/v1/openapi.json`](https://api.customdomain.ai/v1/openapi.json) |
 | MCP server | `customdomain-mcp` 0.6.0, 20 tools. Buying a domain through MCP is off on the hosted service | [`mcp.json`](https://mcp.customdomain.ai/.well-known/agent/mcp.json) |
 
@@ -201,7 +200,7 @@ Check the provider split yourself:
 ```sh
 curl -s https://api.customdomain.ai/v1/providers/census \
   | python3 -c 'import json,sys,collections; d=json.load(sys.stdin); print(d["count"], collections.Counter(p["mode"] for p in d["providers"]))'
-# 189 Counter({'manual': 116, 'api': 66, 'oauth': 6, 'dc': 1})
+# prints the provider count, then the count per mode
 ```
 <!-- facts:end -->
 
